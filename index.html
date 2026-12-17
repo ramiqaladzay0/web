@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="ku" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101522">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="یەک ساڵ">
+<link rel="manifest" href="manifest.webmanifest">
+<title>ONE MORE MINUTE?</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1020;--panel:#151d30;--gold:#f4c76b;--muted:#aab4c8}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -15%,#273451 0%,#101522 48%,#090d17 100%);color:#f7f8fc;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;align-items:center;justify-content:center;padding:22px}
+main{width:min(100%,440px)}.top{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:11px;letter-spacing:1.5px}.pill{border:1px solid #315d4b;color:#9ce0b7;border-radius:99px;padding:6px 11px}
+h1{text-align:center;font-size:clamp(32px,9vw,48px);line-height:1.2;margin:40px 0 5px;font-weight:900}.sub{text-align:center;color:var(--muted);margin:0 0 30px}
+.card{background:linear-gradient(145deg,#1a253b,#111827);border:1px solid #34415a;border-radius:25px;padding:25px 20px;box-shadow:0 22px 70px #0008}
+.eyebrow{text-align:center;color:var(--muted);font-size:12px;letter-spacing:2px}.mainmsg{text-align:center;color:var(--gold);font-size:clamp(34px,10vw,50px);font-weight:950;margin:15px 0 5px}.quote{text-align:center;color:#d3d9e5;font-size:14px}
+.divider{height:1px;background:#354158;margin:24px 0}.timer{text-align:center;font-variant-numeric:tabular-nums;font-size:42px;font-weight:800;letter-spacing:3px}.hint{text-align:center;color:var(--muted);font-size:12px;margin-top:3px}
+.second{margin-top:22px;background:#0c1425;border:1px solid #354158;border-radius:17px;padding:18px 12px;text-align:center}.second strong{display:block;font-size:25px;color:#fff}.second span{display:block;color:var(--gold);font-size:12px;margin-top:7px}
+.buttons{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:17px}button{border:0;border-radius:14px;padding:15px 10px;font:700 15px system-ui;cursor:pointer}.primary{background:var(--gold);color:#171717}.secondary{background:#26334a;color:#fff;border:1px solid #3a4963}
+.note{color:var(--muted);font-size:11px;line-height:1.8;text-align:center;margin:18px 8px}.status{text-align:center;color:#9ce0b7;font-size:12px;min-height:20px;margin-top:12px}
+</style>
+</head>
+<body>
+<main>
+ <div class="top"><span>GRADE 12 · FOCUS SYSTEM</span><span class="pill" id="state">READY</span></div>
+ <h1>مۆبایل دابنێ!</h1><p class="sub">ئایندەت چاوەڕێی تۆ ناکات.</p>
+ <section class="card">
+  <div class="eyebrow">YOUR HOURLY REMINDER</div>
+  <div class="mainmsg">یەک ساڵ !!!!</div>
+  <div class="quote">هەر خولەکێک گرنگە. بگەڕێوە بۆ خوێندن.</div>
+  <div class="divider"></div>
+  <div class="timer" id="timer">60:00</div>
+  <div class="hint">کاتی ئاگادارکردنەوەی داهاتوو</div>
+  <div class="second"><strong>چیە خۆت لێ زیادە!!!!</strong><span>یەک خولەک دوای ئاگادارکردنەوەی یەکەم</span></div>
+  <div class="buttons">
+   <button class="primary" id="start">دەست پێ بکە</button>
+   <button class="secondary" id="test">تاقیکردنەوەی دەنگ</button>
+  </div>
+  <div class="status" id="status">بۆ دەستپێکردن دوگمەکە دابگرە.</div>
+ </section>
+ <p class="note">باشترین ئەنجام کاتێکە وێبسایتەکە کراوە بێت. لە iPhone، وێبسایتەکە زیاد بکە بۆ Home Screen و ڕێگە بە نۆتفیکەیشن بدە. وێبسایت بە تەنها ناتوانێت کاتژمێری پاشبنەما بە دڵنیایی لە iOS جێبەجێ بکات.</p>
+</main>
+<script>
+let running=false, nextAt=0, phase=0, secondAt=0, interval=null, audioCtx=null;
+const $=id=>document.getElementById(id);
+function sound(){
+ try{
+  audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
+  if(audioCtx.state==='suspended') audioCtx.resume();
+  [0,0.22,0.44].forEach((delay,i)=>{
+   const o=audioCtx.createOscillator(),g=audioCtx.createGain();
+   o.type='sine';o.frequency.value=i===1?880:660;
+   g.gain.setValueAtTime(.0001,audioCtx.currentTime+delay);
+   g.gain.exponentialRampToValueAtTime(.18,audioCtx.currentTime+delay+.025);
+   g.gain.exponentialRampToValueAtTime(.0001,audioCtx.currentTime+delay+.20);
+   o.connect(g);g.connect(audioCtx.destination);o.start(audioCtx.currentTime+delay);o.stop(audioCtx.currentTime+delay+.22);
+  });
+ }catch(e){}
+}
+async function notify(title,body){
+ sound(); if(navigator.vibrate) navigator.vibrate([250,100,250]);
+ if('Notification' in window && Notification.permission==='granted'){
+  try{new Notification(title,{body,tag:'one-more-minute',renotify:true,icon:'icon-192.png'});}catch(e){}
+ }
+ $('status').textContent=title;
+}
+function tick(){
+ const now=Date.now();
+ if(phase===0 && now>=nextAt){notify('یەک ساڵ !!!!','مۆبایل دابنێ و بگەڕێوە بۆ خوێندن.');phase=1;secondAt=now+60000;}
+ if(phase===1 && now>=secondAt){notify('چیە خۆت لێ زیادە!!!!','ئەی پۆلی ١٢، کاتی خوێندنە!');phase=0;nextAt=now+59*60000;}
+ const target=phase===0?nextAt:secondAt, left=Math.max(0,Math.ceil((target-now)/1000));
+ $('timer').textContent=String(Math.floor(left/60)).padStart(2,'0')+':'+String(left%60).padStart(2,'0');
+}
+$('start').addEventListener('click',async()=>{
+ if(running){running=false;clearInterval(interval);$('start').textContent='دووبارە دەست پێ بکە';$('state').textContent='PAUSED';$('status').textContent='وەستاوە.';return;}
+ if('Notification' in window && Notification.permission==='default'){
+  try{await Notification.requestPermission();}catch(e){}
+ }
+ sound();running=true;phase=0;nextAt=Date.now()+3600000; $('start').textContent='وەستاندن';$('state').textContent='ACTIVE';$('status').textContent='چالاکە! یەکەم ئاگادارکردنەوە دوای ١ کاتژمێر.';tick();interval=setInterval(tick,1000);
+});
+$('test').addEventListener('click',()=>{sound();$('status').textContent='دەنگی تاقیکردنەوە!';});
+if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body></html>
